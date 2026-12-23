@@ -19,10 +19,10 @@ jobs:
           distribution: "temurin"
           java-version: "17"
 
-      - uses: android-actions/setup-android@v3
-
       - name: Install Android build tools
         run: |
+          export ANDROID_SDK_ROOT="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          export ANDROIDSDK="$ANDROID_SDK_ROOT"
           yes | sdkmanager --licenses >/dev/null 2>&1 || true
           sdkmanager "platform-tools" "platforms;android-34" "build-tools;34.0.0" "ndk;25.2.9519653"
 
@@ -34,7 +34,11 @@ jobs:
           python -m pip install buildozer cython
 
       - name: Build debug APK
-        run: buildozer android debug
+        run: |
+          export ANDROID_SDK_ROOT="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          export ANDROIDSDK="$ANDROID_SDK_ROOT"
+          export ANDROID_NDK_HOME="$ANDROID_SDK_ROOT/ndk/25.2.9519653"
+          buildozer android debug
 
       - uses: actions/upload-artifact@v4
         with:
